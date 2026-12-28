@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>State of Devil Lake</title>
+  <meta name="description" content="Three decades of water-quality readings from Devil Lake, Ontario, site by site.">
+  <link rel="canonical" href="https://insightsanalytics.info/devil-lake-water-report/">
+  <meta property="og:title" content="State of Devil Lake">
+  <meta property="og:description" content="Three decades of water-quality readings from Devil Lake, Ontario, site by site.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://insightsanalytics.info/devil-lake-water-report/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  <nav aria-label="Page">
+    <a class="brand" href="https://insightsanalytics.info/">Insights Analytics</a>
+    <ul>
+      <li><a href="#report">The report</a></li>
+      <li><a href="#clarity">Clarity</a></li>
+      <li><a href="#trends">Chemistry</a></li>
+      <li><a href="#compare">Other lakes</a></li>
+      <li><a href="#peers">Buck and Wolfe</a></li>
+      <li><a href="#sites">Sites</a></li>
+      <li><a href="#methods">Methods</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+    <header class="hero">
+      <div class="hero-text">
+        <h1>State of <span>Devil Lake</span></h1>
+        <p class="lede">Volunteers have measured this cold-water lake in South Frontenac, Ontario since 1996. This page puts every reading in one place.</p>
+        <p class="draft"><strong>An independent analysis.</strong> Not yet reviewed by the Devil Lake Association or the Lake Partner Program.</p>
+      </div>
+      <div id="tiles" class="tiles" aria-label="Latest yearly averages"></div>
+    </header>
+
+    <p id="error" class="error" hidden>The data files didn't load. Reload the page to try again.</p>
+
+    <section id="report">
+      <h2>What the Lake Partner report found</h2>
+      <p>This page builds on the <em>Lake Data Report for Devil Lake</em>, published on July 13, 2026 by the Lake Partner Program and the Federation of Ontario Cottagers' Associations (FOCA). It describes a clear, low-nutrient lake. Phosphorus averages 7.9 µg/L, well under Ontario's objective of 20, and the water is clearer than in 94% of Shield lakes.</p>
+      <p>The report found that clarity, chloride and sulphate have fallen significantly, and that phosphorus and calcium have not clearly changed. We recalculated all five from the same open data and reached the same conclusions.</p>
+      <div id="report-table" class="table"></div>
+      <p class="small">“Shield lakes below” is the share of lakes on the Canadian Shield with a lower average. Trends use the Mann-Kendall test at the 5% level. Ranks differ by up to 4 points, probably because the two analyses include slightly different lakes.</p>
+      <p>The rest of the page looks at what a lake-wide report can't show: when clarity dropped, what each site recorded, and whether neighbouring lakes changed too.</p>
+    </section>
+
+    <section id="clarity">
+      <h2>The water is recorded as less clear since 2018</h2>
+      <p>Clarity is measured by lowering a black and white disk until it disappears. The deeper it goes, the clearer the water. <span id="clarity-text"></span></p>
+      <figure>
+        <div class="key" id="clarity-key"></div>
+        <div id="clarity-chart" class="chart"></div>
+        <figcaption>June to September readings at all sites.</figcaption>
+        <details><summary>Show the numbers</summary><div id="clarity-table" class="table"></div></details>
+      </figure>
+      <div class="note">
+        <h3>Did the lake change, or the measuring?</h3>
+        <p>We don't know yet. The drop appears at each of the three sites with long records, so it isn't caused by adding new ones. But only three summer readings exist for 2018, and most nearby lakes did not become less clear at the same time. A different disk, method or observer could produce the same step. Until that is checked, treat the drop as a question and not a finding.</p>
+      </div>
+    </section>
+
+    <section id="trends">
+      <h2>What is in the water</h2>
+      <p>Each dot is one year's average across the sites sampled that year. Phosphorus has averaged just over 10 µg/L since 2022, after years nearer 8. The mix of sites and months sampled has also changed, so the rise may come from where and when samples were taken.</p>
+      <div id="trend-charts" class="grid two"></div>
+      <p class="small">Trend results use the Mann-Kendall test on yearly averages, at the 5% level. No one sampled Devil Lake in 2020.</p>
+    </section>
+
+    <section id="compare">
+      <h2>How Devil Lake compares</h2>
+      <p>Each bar counts lakes on the Canadian Shield by their average over the full record. The dark line marks Devil Lake.</p>
+      <div id="shield-charts" class="grid three"></div>
+
+      <h3 class="sub">Lakes within 25 km</h3>
+      <div class="controls" role="group" aria-label="Measurement for nearby lakes" id="nearby-controls"></div>
+      <figure>
+        <div id="nearby-chart" class="chart"></div>
+        <figcaption>Averages for 2021 to 2025. Some lakes have only one or two readings; hover to see how many. Buck Lake is the average of two very different bays, shown separately below. Distances are straight lines between sampling positions.</figcaption>
+        <details><summary>Show the numbers</summary><div id="nearby-table" class="table"></div></details>
+      </figure>
+    </section>
+
+    <section id="peers">
+      <h2>Buck and Wolfe did not drop in 2018 as Devil did</h2>
+      <p>Buck and Wolfe are two nearby lakes with long records. We compared each site with itself, 2010–17 against 2018–25, wherever there were at least three years of readings on each side. Devil Lake's clarity fell by 21 to 25%. Wolfe's fell by about 6%, and Buck's held steady or improved. Whatever caused Devil's drop, it doesn't look regional.</p>
+      <div class="controls" role="group" aria-label="Measurement for Devil, Buck and Wolfe lakes" id="peer-controls"></div>
+      <div id="peer-charts" class="grid four"></div>
+      <p id="peer-caption" class="small"></p>
+      <details><summary>Show the numbers</summary><div id="peer-table" class="table"></div></details>
+      <div class="columns notes">
+        <div class="note">
+          <h3>Buck Lake is two waters</h3>
+          <p>The south bay has about twice the calcium of the north bay and four times the chloride, so one average for the whole lake can mislead. Buck's average clarity fell from about 5.3 m around 2000 to 3.7 m since 2006. Part of that is bookkeeping: its clearest long-running site, in the south bay, was last read in 2005. Part is real in the readings: the main north bay site fell by about 1 m around 2002 and has been level since.</p>
+        </div>
+        <div class="note">
+          <h3>Sulphate is falling in all three lakes</h3>
+          <p>At the same sites, sulphate fell by 11 to 22% between 2015–17 and 2023–25. A shared fall points to a regional cause, and it fits the long decline in acid rain. Chloride also fell, by 7 to 16%. Phosphorus is similar everywhere, at 9 to 11 µg/L since 2021.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sites">
+      <h2>Site by site</h2>
+      <p>Eight places are sampled. Select one on the map to pick out its chart below.</p>
+      <div id="map" class="map" role="region" aria-label="Map of Devil Lake sampling sites"></div>
+      <div class="key"><span><i class="dot solid"></i>Sampling site</span><span><i class="dot hollow"></i>Position unconfirmed</span><span><i class="ramp"></i>Depth contours, shallow to deep (1971 survey)</span></div>
+      <p class="small">Site 4’s name and position don’t agree. It is recorded as Bedford Mills, at the north-east end of the lake, but the water there is only 2 to 3 m deep and every clarity reading for the site is deeper than that. It is shown at the province’s coordinates, near Hays Bay, where the water is deep enough. The actual sampling spot is unconfirmed.</p>
+
+      <div class="controls" role="group" aria-label="Measurement for site charts" id="site-controls"></div>
+      <div class="key" id="season-key"></div>
+      <div id="site-charts" class="grid four"></div>
+      <p id="site-note" class="small"></p>
+      <details><summary>Show the numbers</summary><div id="site-table" class="table"></div></details>
+    </section>
+
+    <section id="methods">
+      <h2>Methods and sources</h2>
+      <div class="columns">
+        <div>
+          <h3>Where the data comes from</h3>
+          <p>The readings come from the <a href="https://data.ontario.ca/dataset/ontario-lake-partner">Ontario Lake Partner Program</a>, run by the province with the <a href="https://foca.on.ca/lake-partner-program/">Federation of Ontario Cottagers' Associations</a> (FOCA). The lake outline and depths come from Ontario GeoHub.</p>
+          <p>FOCA published the <em>Lake Data Report for Devil Lake</em> in July 2026, and this page is a companion to it. It is independent, and FOCA has not endorsed it.</p>
+        </div>
+        <div>
+          <h3>What was left out</h3>
+          <p id="excluded-text"></p>
+          <h3>How to read it</h3>
+          <p>Clarity uses June to September readings only. A Shield lake is one whose sampling sites sit mostly on Precambrian bedrock, and lakes need at least three readings to be counted. The boat launch and McCarthy Bay are shallow, so the disk may reach the bottom there.</p>
+          <p>Oxygen is not measured by this program, although it decides whether lake trout can survive the summer.</p>
+        </div>
+      </div>
+      <p class="small" id="updated"></p>
+    </section>
+  </main>
+
+  <noscript><p class="error">This page needs JavaScript to draw its charts.</p></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.17/dist/plot.umd.min.js" integrity="sha384-JUpn2GgRr0gxU0xOBd8D8P634jhRCwobtG8G2MMEkX1RnGJ7/FJNnuukpfT+H2w1" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>

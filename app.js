@@ -57,6 +57,24 @@
   const draw = fn => { drawings.push(fn); fn(); };
   const yearAxis = { label: null, tickFormat: 'd', nice: false };
 
+  /* Lake contours behind the header and the closing section. Decorative. */
+  {
+    const squash = Math.cos(44.58 * Math.PI / 180);
+    const flat = c => typeof c[0] === 'number' ? [c[0] * squash, c[1]] : c.map(flat);
+    const planar = f => ({ type: f.geometry.type, coordinates: flat(f.geometry.coordinates) });
+    const lake = planar(outline.features[0]);
+    const path = d3.geoPath(d3.geoIdentity().reflectY(true).fitExtent([[4, 4], [996, 596]], lake));
+    const deepest = d3.max(depths.features, f => f.properties.depth_m);
+    const byDepth = d3.sort(depths.features, f => f.properties.depth_m);
+    const lines = byDepth.map(f => {
+      const t = f.properties.depth_m / deepest;
+      return `<path class="line" d="${path(planar(f))}" style="--t:${t.toFixed(2)}"/>`;
+    }).join('');
+    document.querySelectorAll('.contours').forEach(el => {
+      el.innerHTML = `<svg viewBox="0 0 1000 600"><path class="shore" d="${path(lake)}"/>${lines}</svg>`;
+    });
+  }
+
   /* Tiles */
   const shieldRank = p => shield.find(d => d.parameter === p && d.station_id === meta.station_id)?.percentile;
   const verdict = {

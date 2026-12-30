@@ -9,6 +9,9 @@
   <meta property="og:title" content="State of Devil Lake">
   <meta property="og:description" content="How is Devil Lake doing? Three decades of volunteer water tests, and what they mean for the people who swim, fish and live there.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://insightsanalytics.info/devil-lake-water-report/share.png">
+  <meta property="og:image:alt" content="Depth contour map of Devil Lake">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://insightsanalytics.info/devil-lake-water-report/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +36,8 @@
   </nav>
 
   <main id="main">
-    <header class="hero">
+    <header class="hero deep">
+      <div class="contours" aria-hidden="true"></div>
       <div class="hero-text">
         <h1>State of <span>Devil Lake</span></h1>
         <p class="lede">How is the lake doing? Volunteers have been testing the water since 1996. This page puts every reading in one place, and explains what the numbers mean if you swim, fish or own a cottage here.</p>
@@ -185,7 +189,8 @@
       <details><summary>Show the numbers</summary><div id="site-table" class="table"></div></details>
     </section>
 
-    <section id="help">
+    <section id="help" class="deep">
+      <div class="contours" aria-hidden="true"></div>
       <h2>What can you do about it?</h2>
       <p>More than you'd think. Cottages and homes along the shore add a significant share of the phosphorus in Ontario's Shield lakes, and what leaves a septic system can take decades to show up in the water.</p>
       <ul class="todo">

@@ -31,7 +31,23 @@ nav li { display: flex; }
 nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
 
 .hero, main > section { padding: 64px max(24px, calc((100vw - 1120px) / 2)); border-bottom: 2px solid var(--ink); }
-.hero { background: var(--paper2); }
+.deep { position: relative; overflow: hidden; background: #10262d; color: #dbe5e6; }
+.deep > :not(.contours) { position: relative; }
+.deep h1, .deep h2, .deep strong { color: #fff; }
+.deep h1 span { color: #5cc6d0; }
+.deep a { color: #7fd6de; }
+.deep .lede { max-width: 34em; }
+.deep .tiles { background: rgb(16 38 45 / .72); border-color: #4aa9b5; }
+.deep .tile { border-color: rgb(74 169 181 / .45); }
+.deep .tile h3, .deep .tile .value { color: #fff; }
+.deep .tile p, .deep .tile .value small { color: #c3d3d5; }
+.contours { position: absolute; inset: 0; pointer-events: none; }
+.contours svg { position: absolute; right: -3%; top: 50%; width: max(66%, 760px); transform: translateY(-50%); }
+.contours path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.contours .shore { fill: #15343d; stroke: #4aa9b5; stroke-width: 1.5; }
+.contours .line { stroke: color-mix(in srgb, #2f7683, #8fe3ea calc(var(--t) * 100%)); stroke-width: 1; opacity: .75; animation: sink .7s ease-out both; animation-delay: calc(var(--t) * 1.4s); }
+@keyframes sink { from { opacity: 0; } }
+.contours::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #10262d 30%, rgb(16 38 45 / .72) 55%, rgb(16 38 45 / 0) 82%); }
 h1, h2, h3 { font-family: var(--sans); color: var(--dark); text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1; letter-spacing: -.03em; }
 h1 span { color: var(--teal); }
@@ -132,6 +148,7 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .tile:last-child { border-bottom: 0; }
 }
 @media (max-width: 1000px) { nav ul { display: none; } }
+@media (max-width: 1000px) { .contours svg { top: 0; transform: none; right: -20%; } .contours::after { background: rgb(16 38 45 / .62); } }
 @media (max-width: 680px) {
   .hero, main > section { padding-block: 44px; }
   .two, .three, .columns, .answers > div { grid-template-columns: 1fr; }
@@ -145,4 +162,4 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .map { height: 420px; }
   .pin span.long { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .contours .line { animation: none; } }

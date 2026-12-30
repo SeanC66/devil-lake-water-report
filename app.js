@@ -92,7 +92,7 @@
   const clear = series('secchi_depth');
   const eras = [clear.filter(d => d.year < STEP), clear.filter(d => d.year >= STEP)].map(d => ({
     from: d[0].year, to: d.at(-1).year, mean: d3.mean(d, x => x.mean) }));
-  $('clarity-text').textContent = `Yearly averages ran at about ${withUnit(eras[0].mean, 'secchi_depth')} until ${eras[0].to}, then fell to about ${withUnit(eras[1].mean, 'secchi_depth')} and stayed there. That is still clear water: over the full record, Devil Lake is clearer than ${Math.round(shieldRank('secchi_depth'))}% of Shield lakes.`;
+  $('clarity-text').textContent = `It averaged about ${withUnit(eras[0].mean, 'secchi_depth')} until ${eras[0].to}, then fell to about ${withUnit(eras[1].mean, 'secchi_depth')} and stayed there. That's still clear water. Over the full record, Devil Lake is clearer than ${Math.round(shieldRank('secchi_depth'))}% of Shield lakes.`;
   $('clarity-key').innerHTML = `<span><i class="dot" style="background:${C.teal}"></i>Yearly average</span><span><i class="dot" style="background:${C.rule}"></i>Single reading</span><span><i class="bar" style="background:${C.dark}"></i>Average before and since ${STEP}</span>`;
   const summerReadings = readings.filter(r => r.parameter === 'secchi_depth' && r.used && r.year >= clear[0].year && r.month >= 6 && r.month <= 9);
   draw(() => plot($('clarity-chart'), {
@@ -101,7 +101,9 @@
     ariaLabel: 'Yearly average water clarity, 1997 to 2025',
     marks: [
       Plot.dot(summerReadings, { x: 'year', y: 'value', r: 2.2, fill: C.rule }),
-      Plot.ruleY(eras, { y: 'mean', x1: 'from', x2: 'to', stroke: C.dark, strokeWidth: 2 }),
+      Plot.ruleX([STEP - 0.5], { y1: 0, y2: 7.9, stroke: C.soft, strokeDasharray: '3 4' }),
+      Plot.text([STEP - 0.5], { x: d => d, y: () => 0.5, text: () => 'Drop in 2018', textAnchor: 'end', dx: -8, fill: C.soft, fontSize: 13 }),
+      Plot.ruleY(eras, { y: 'mean', x1: 'from', x2: 'to', stroke: C.dark, strokeWidth: 1.5, strokeOpacity: 0.6 }),
       Plot.dot(clear, { x: 'year', y: 'mean', r: 5, fill: C.teal, stroke: C.paper, strokeWidth: 1.5 }),
       Plot.text(eras, { x: d => (d.from + d.to) / 2, y: () => 8.5, text: (d, i) => i ? `${fmt(d.mean)} m since ${STEP}` : `${fmt(d.mean)} m, ${d.from}–${d.to}`, fill: C.dark, fontWeight: 600, fontSize: 14 }),
       Plot.tip(clear, Plot.pointerX({ x: 'year', y: 'mean', title: d => `${d.year}\n${withUnit(d.mean, 'secchi_depth')} average\n${d.n} reading${d.n > 1 ? 's' : ''}, ${d.n_sites} site${d.n_sites > 1 ? 's' : ''}` })),
@@ -112,11 +114,17 @@
   /* Chemistry trends */
   const yMax = { total_phosphorus: 24, chloride: 6, calcium: 30, sulphate: 8 };
   const shownLevels = { total_phosphorus: P.total_phosphorus.levels };
+  const SO_WHAT = {
+    total_phosphorus: "This is plant food. Too much and you get algae, then less oxygen in the deep water. It's been just over 10 since 2022, after years nearer 8. That may partly be which sites and months were sampled. It's also the number shoreline owners can do the most about.",
+    chloride: "When this climbs in a lake, road salt is the usual reason. Levels here are low and falling. Tiny animals like Daphnia, which eat algae and feed small fish, can be hurt from about 5 mg/L in soft water, well before Canada's guideline of 120.",
+    calcium: "Daphnia need calcium to build their shells, and some Shield lakes are running low. Devil Lake has plenty. The catch is that mussels need calcium for their shells too.",
+    sulphate: "Acid rain loaded Ontario's lakes with this for decades, so falling is good news. It's a sign that cutting air pollution worked.",
+  };
   for (const p of CHEMISTRY) {
     const d = series(p), t = mannKendall(d.map(x => x.mean)), result = trendOf(p);
     const cell = document.createElement('div');
     cell.className = 'cell';
-    cell.innerHTML = `<h3>${P[p].label}</h3><p>${result} since ${d[0].year} (${pText(t.p)})</p><div class="chart"></div><details><summary>Show the numbers</summary><div class="table"></div></details>`;
+    cell.innerHTML = `<h3>${P[p].label}</h3><p>${result} since ${d[0].year} (${pText(t.p)})</p><div class="chart"></div><p class="so"><strong>So what?</strong> ${SO_WHAT[p]}</p><details><summary>Show the numbers</summary><div class="table"></div></details>`;
     $('trend-charts').append(cell);
     draw(() => plot(cell.querySelector('.chart'), {
       height: 240, marginLeft: 36, marginTop: 24, marginRight: 16, x: { ...yearAxis, ticks: 6 },
@@ -132,6 +140,15 @@
     }));
     table(cell.querySelector('.table'), [['Year', x => x.year], [`Average (${P[p].unit})`, x => x.mean.toFixed(2)], ['Samples', x => x.n], ['Sites', x => x.n_sites]], d);
   }
+
+  /* 1974 survey (Ontario Ministry of the Environment) beside the Lake Partner record */
+  const SURVEY_1974 = { secchi_depth: 5.5, total_phosphorus: 15, chloride: 1.8, sulphate: 10 };
+  const lastYear = d3.max(yearly, d => d.year);
+  $('then-table').innerHTML = `<table><thead><tr><th scope="col">Measurement</th><th scope="col">1974</th><th scope="col">Volunteer record, average</th><th scope="col">${lastYear}</th></tr></thead><tbody>${
+    Object.entries(SURVEY_1974).map(([p, v]) => {
+      const all = shield.find(d => d.parameter === p && d.station_id === meta.station_id), now = series(p).at(-1);
+      return `<tr><th scope="row">${P[p].label}</th><td>${v} ${P[p].unit}</td><td>${withUnit(all.mean, p)}</td><td>${withUnit(now.mean, p)}</td></tr>`;
+    }).join('')}<tr><th scope="row">Oxygen near the bottom, late September</th><td>5% of saturation</td><td>Not measured</td><td>Not measured</td></tr></tbody></table>`;
 
   /* Shield lakes */
   const bins = { secchi_depth: [0, 12, 0.5], total_phosphorus: [0, 40, 2], chloride: [0, 40, 2], calcium: [0, 60, 3], sulphate: [0, 20, 1] };

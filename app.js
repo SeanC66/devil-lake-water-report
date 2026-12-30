@@ -340,6 +340,7 @@
   const dropped = readings.filter(r => !r.used);
   const worst = d3.greatest(dropped.filter(r => r.parameter === 'total_phosphorus'), r => r.value);
   $('excluded-text').textContent = `${dropped.length} of ${readings.length.toLocaleString('en-CA')} Devil Lake readings were left out of the averages. The program flagged them, or they were far from the site's usual level. The most extreme was ${withUnit(worst.value, worst.parameter)} of phosphorus at ${siteName.get(worst.site)} in ${worst.year}. Each one is listed under the site charts.`;
+  $('freshness').innerHTML = `<strong>Data through ${+meta.lpp_release}.</strong> The province posts new readings once a year. The next update is expected in summer ${+meta.lpp_release + 2}.`;
   $('updated').textContent = `Lake Partner Program ${meta.lpp_release} release. Data exported ${meta.exported}.`;
 
   let last = innerWidth, timer;
